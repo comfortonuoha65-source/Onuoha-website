@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Onuoha AI Videos — Video Editing Portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Mono:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0a0a0a;
+    --paper: #f0ede6;
+    --acid: #c8ff00;
+    --chrome: #b8b8b8;
+    --dim: #2a2a2a;
+    --red: #ff2d2d;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--ink); color: var(--paper); font-family: 'DM Mono', monospace; overflow-x: hidden; cursor: none; }
+
+  .cursor { position: fixed; width: 12px; height: 12px; background: var(--acid); border-radius: 50%; pointer-events: none; z-index: 9999; mix-blend-mode: difference; }
+  .cursor-ring { position: fixed; width: 36px; height: 36px; border: 1px solid var(--acid); border-radius: 50%; pointer-events: none; z-index: 9998; transition: width 0.2s, height 0.2s; mix-blend-mode: difference; }
+
+  body::before { content: ''; position: fixed; inset: 0; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E"); opacity: 0.35; z-index: 1000; pointer-events: none; }
+
+  nav { position: fixed; top: 0; left: 0; right: 0; z-index: 900; display: flex; justify-content: space-between; align-items: center; padding: 28px 48px; border-bottom: 1px solid rgba(255,255,255,0.06); backdrop-filter: blur(12px); background: rgba(10,10,10,0.6); }
+  .logo { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.1rem; color: var(--paper); }
+  .logo span { color: var(--acid); }
+  nav ul { display: flex; gap: 40px; list-style: none; }
+  nav a { font-family: 'DM Mono', monospace; font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--chrome); text-decoration: none; transition: color 0.2s; }
+  nav a:hover { color: var(--acid); }
+  .nav-cta { font-family: 'DM Mono', monospace; font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; background: var(--acid); color: var(--ink); border: none; padding: 10px 22px; cursor: none; transition: background 0.2s; }
+  .nav-cta:hover { background: #fff; }
+
+  .hero { min-height: 100vh; display: grid; grid-template-columns: 1fr 1fr; padding-top: 100px; overflow: hidden; }
+  .hero-left { display: flex; flex-direction: column; justify-content: center; padding: 80px 48px; z-index: 2; }
+  .hero-tag { font-size: 0.68rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--acid); margin-bottom: 28px; display: flex; align-items: center; gap: 12px; }
+  .hero-tag::before { content: ''; display: block; width: 24px; height: 1px; background: var(--acid); }
+  h1 { font-family: 'Syne', sans-serif; font-size: clamp(3rem, 6vw, 6.5rem); font-weight: 800; line-height: 0.92; letter-spacing: -0.02em; margin-bottom: 36px; }
+  h1 em { font-style: normal; color: transparent; -webkit-text-stroke: 1px var(--paper); }
+  .hero-desc { font-size: 0.88rem; line-height: 1.8; color: var(--chrome); max-width: 400px; margin-bottom: 48px; }
+  .hero-btns { display: flex; gap: 16px; flex-wrap: wrap; }
+  .btn-primary { background: var(--acid); color: var(--ink); border: none; padding: 16px 36px; font-family: 'DM Mono', monospace; font-size: 0.78rem; letter-spacing: 0.1em; text-transform: uppercase; cursor: none; transition: transform 0.15s, background 0.2s; text-decoration: none; display: inline-block; }
+  .btn-primary:hover { background: #fff; transform: translateY(-2px); }
+  .btn-ghost { background: transparent; color: var(--paper); border: 1px solid rgba(255,255,255,0.2); padding: 16px 36px; font-family: 'DM Mono', monospace; font-size: 0.78rem; letter-spacing: 0.1em; text-transform: uppercase; cursor: none; transition: border-color 0.2s, color 0.2s; text-decoration: none; display: inline-block; }
+  .btn-ghost:hover { border-color: var(--paper); color: var(--acid); }
+
+  .hero-right { position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  .reel-frame { width: 85%; aspect-ratio: 16/10; position: relative; overflow: hidden; border: 1px solid rgba(255,255,255,0.08); background: #000; }
+  .reel-frame iframe { width: 100%; height: 100%; border: none; }
+  .corner { position: absolute; width: 20px; height: 20px; z-index: 2; pointer-events: none; }
+  .corner-tl { top: 12px; left: 12px; border-top: 2px solid var(--acid); border-left: 2px solid var(--acid); }
+  .corner-tr { top: 12px; right: 12px; border-top: 2px solid var(--acid); border-right: 2px solid var(--acid); }
+  .corner-bl { bottom: 12px; left: 12px; border-bottom: 2px solid var(--acid); border-left: 2px solid var(--acid); }
+  .corner-br { bottom: 12px; right: 12px; border-bottom: 2px solid var(--acid); border-right: 2px solid var(--acid); }
+  .reel-label { position: absolute; top: 16px; left: 50%; transform: translateX(-50%); font-size: 0.6rem; letter-spacing: 0.25em; text-transform: uppercase; color: rgba(200,255,0,0.9); z-index: 3; pointer-events: none; background: rgba(0,0,0,0.6); padding: 3px 10px; }
+  .hero-right::before { content: ''; position: absolute; width: 400px; height: 400px; background: radial-gradient(circle, rgba(200,255,0,0.06) 0%, transparent 70%); border-radius: 50%; top: 50%; left: 50%; transform: translate(-50%,-50%); animation: pulse 4s ease-in-out infinite; }
+  @keyframes pulse { 0%,100%{opacity:.5;transform:translate(-50%,-50%) scale(1)} 50%{opacity:1;transform:translate(-50%,-50%) scale(1.15)} }
+
+  .ticker { background: var(--acid); overflow: hidden; white-space: nowrap; padding: 14px 0; }
+  .ticker-inner { display: inline-block; animation: ticker 28s linear infinite; }
+  .ticker span { font-family: 'Syne', sans-serif; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; padding: 0 32px; color: var(--ink); }
+  .ticker .sep { opacity: 0.4; }
+  @keyframes ticker { 0%{transform:translateX(0)} 100%{transform:translateX(-50%)} }
+
+  .stats { display: grid; grid-template-columns: repeat(4,1fr); border-bottom: 1px solid rgba(255,255,255,0.06); }
+  .stat { padding: 48px 40px; border-right: 1px solid rgba(255,255,255,0.06); }
+  .stat:last-child { border-right: none; }
+  .stat-num { font-family: 'Syne', sans-serif; font-size: 3rem; font-weight: 800; line-height: 1; margin-bottom: 8px; }
+  .stat-num span { color: var(--acid); }
+  .stat-label { font-size: 0.68rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--chrome); }
+
+  .section-header { display: flex; justify-content: space-between; align-items: flex-end; padding: 80px 48px 48px; border-bottom: 1px solid rgba(255,255,255,0.06); }
+  .section-label { font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--acid); margin-bottom: 16px; }
+  .section-title { font-family: 'Syne', sans-serif; font-size: clamp(2rem, 4vw, 3.5rem); font-weight: 800; line-height: 1; letter-spacing: -0.02em; }
+
+  .category-tabs { display: flex; padding: 0 48px; border-bottom: 1px solid rgba(255,255,255,0.06); overflow-x: auto; scrollbar-width: none; }
+  .category-tabs::-webkit-scrollbar { display: none; }
+  .tab-btn { background: none; border: none; border-bottom: 2px solid transparent; color: var(--chrome); font-family: 'DM Mono', monospace; font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; padding: 20px 28px; cursor: none; white-space: nowrap; transition: color 0.2s, border-color 0.2s; margin-bottom: -1px; }
+  .tab-btn:hover { color: var(--paper); }
+  .tab-btn.active { color: var(--acid); border-bottom-color: var(--acid); }
+
+  .gallery-section { display: none; }
+  .gallery-section.active { display: block; }
+
+  .video-grid { display: grid; grid-template-columns: repeat(3,1fr); }
+  .video-card { position: relative; background: #000; border-right: 1px solid rgba(255,255,255,0.06); border-bottom: 1px solid rgba(255,255,255,0.06); overflow: hidden; cursor: none; }
+  .video-card:nth-child(3n) { border-right: none; }
+  .video-card.featured { grid-column: span 2; }
+
+  .video-thumb { position: relative; aspect-ratio: 16/9; overflow: hidden; background: #111; }
+  .video-thumb iframe { width: 100%; height: 100%; border: none; pointer-events: none; transform: scale(1.04); transition: transform 0.5s ease; }
+  .video-card:hover .video-thumb iframe { transform: scale(1); }
+
+  .play-overlay { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,0.35); transition: background 0.3s; z-index: 2; }
+  .video-card:hover .play-overlay { background: rgba(0,0,0,0.1); }
+  .play-icon { width: 52px; height: 52px; border: 1px solid rgba(200,255,0,0.6); border-radius: 50%; display: flex; align-items: center; justify-content: center; transition: border-color 0.3s, transform 0.3s; }
+  .video-card:hover .play-icon { border-color: var(--acid); transform: scale(1.1); }
+  .play-icon::after { content: ''; width: 0; height: 0; border-style: solid; border-width: 9px 0 9px 16px; border-color: transparent transparent transparent var(--acid); margin-left: 3px; }
+
+  .video-info { padding: 18px 20px 20px; border-top: 1px solid rgba(255,255,255,0.06); }
+  .video-cat { font-size: 0.58rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--acid); margin-bottom: 5px; }
+  .video-title { font-family: 'Syne', sans-serif; font-size: 0.95rem; font-weight: 700; color: var(--paper); }
+
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.92); z-index: 9000; display: none; align-items: center; justify-content: center; padding: 40px; backdrop-filter: blur(8px); }
+  .modal-overlay.open { display: flex; }
+  .modal-inner { width: 100%; max-width: 1000px; position: relative; }
+  .modal-video { width: 100%; aspect-ratio: 16/9; background: #000; }
+  .modal-video iframe { width: 100%; height: 100%; border: none; }
+  .modal-close { position: absolute; top: -48px; right: 0; background: none; border: 1px solid rgba(255,255,255,0.2); color: var(--paper); font-family: 'DM Mono', monospace; font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase; padding: 8px 18px; cursor: none; transition: border-color 0.2s, color 0.2s; }
+  .modal-close:hover { border-color: var(--acid); color: var(--acid); }
+  .modal-title { margin-top: 16px; font-family: 'Syne', sans-serif; font-size: 1.1rem; font-weight: 700; }
+  .modal-cat { font-size: 0.65rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--acid); margin-top: 4px; }
+
+  .services { display: grid; grid-template-columns: 1fr 1fr; }
+  .services-left { padding: 80px 48px; border-right: 1px solid rgba(255,255,255,0.06); }
+  .services-list { margin-top: 48px; }
+  .service-item { display: flex; gap: 24px; padding: 28px 0; border-bottom: 1px solid rgba(255,255,255,0.06); cursor: none; transition: padding-left 0.3s; }
+  .service-item:first-child { border-top: 1px solid rgba(255,255,255,0.06); }
+  .service-item:hover { padding-left: 12px; }
+  .service-num { font-size: 0.65rem; color: var(--acid); letter-spacing: 0.1em; padding-top: 4px; flex-shrink: 0; }
+  .service-name { font-family: 'Syne', sans-serif; font-size: 1.1rem; font-weight: 700; margin-bottom: 8px; }
+  .service-desc { font-size: 0.78rem; color: var(--chrome); line-height: 1.7; }
+  .services-right { padding: 80px 48px; }
+  .tech-label { font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--chrome); margin-bottom: 16px; margin-top: 32px; }
+  .tech-pills { display: flex; flex-wrap: wrap; gap: 10px; }
+  .pill { border: 1px solid rgba(255,255,255,0.12); padding: 8px 16px; font-size: 0.7rem; letter-spacing: 0.08em; color: var(--chrome); transition: border-color 0.2s, color 0.2s; font-family: 'DM Mono', monospace; }
+  .pill:hover { border-color: var(--acid); color: var(--acid); }
+  .process-steps { margin-top: 48px; }
+  .step { display: flex; gap: 20px; margin-bottom: 28px; }
+  .step-dot { width: 8px; height: 8px; background: var(--acid); border-radius: 50%; flex-shrink: 0; margin-top: 6px; }
+  .step-text { font-size: 0.8rem; color: var(--chrome); line-height: 1.6; }
+  .step-text strong { color: var(--paper); font-family: 'Syne', sans-serif; font-weight: 700; }
+
+  .testimonial-section { background: var(--acid); padding: 100px 48px; display: grid; grid-template-columns: 1fr 2fr; gap: 80px; align-items: center; }
+  .testimonial-tag { font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(0,0,0,0.5); margin-bottom: 20px; }
+  .testimonial-heading { font-family: 'Syne', sans-serif; font-size: 2rem; font-weight: 800; color: var(--ink); }
+  .testimonial-quote { font-family: 'Syne', sans-serif; font-size: clamp(1.3rem, 2.5vw, 1.8rem); font-weight: 700; color: var(--ink); line-height: 1.3; margin-bottom: 32px; padding-left: 28px; border-left: 3px solid rgba(0,0,0,0.2); }
+  .testimonial-author { display: flex; align-items: center; gap: 16px; }
+  .author-avatar { width: 44px; height: 44px; background: rgba(0,0,0,0.15); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Syne', sans-serif; font-weight: 800; color: var(--ink); font-size: 0.85rem; }
+  .author-info .name { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.88rem; color: var(--ink); }
+  .author-info .role { font-size: 0.7rem; color: rgba(0,0,0,0.5); }
+
+  .cta-section { padding: 140px 48px; display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; border-top: 1px solid rgba(255,255,255,0.06); position: relative; overflow: hidden; }
+  .cta-section::before { content: ''; position: absolute; width: 600px; height: 600px; background: radial-gradient(circle, rgba(200,255,0,0.04) 0%, transparent 70%); border-radius: 50%; right: -100px; top: 50%; transform: translateY(-50%); pointer-events: none; }
+  .cta-eyebrow { font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--acid); margin-bottom: 20px; }
+  .cta-title { font-family: 'Syne', sans-serif; font-size: clamp(2.5rem, 5vw, 5rem); font-weight: 800; line-height: 0.95; letter-spacing: -0.02em; }
+  .cta-title em { font-style: normal; color: transparent; -webkit-text-stroke: 1px var(--paper); }
+  .cta-right { display: flex; flex-direction: column; gap: 28px; }
+  .cta-text { font-size: 0.88rem; line-height: 1.8; color: var(--chrome); }
+  .contact-row { display: flex; flex-direction: column; gap: 14px; }
+  .contact-line { display: flex; align-items: center; gap: 14px; font-size: 0.8rem; color: var(--chrome); }
+  .contact-line a { color: var(--chrome); text-decoration: none; transition: color 0.2s; }
+  .contact-line a:hover { color: var(--acid); }
+  .dot { width: 6px; height: 6px; background: var(--acid); border-radius: 50%; flex-shrink: 0; }
+
+  footer { background: #050505; border-top: 1px solid rgba(255,255,255,0.06); padding: 40px 48px; display: flex; justify-content: space-between; align-items: center; }
+  .footer-logo { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 0.95rem; }
+  .footer-logo span { color: var(--acid); }
+  .footer-copy { font-size: 0.65rem; color: rgba(255,255,255,0.2); }
+  .footer-links { display: flex; gap: 28px; }
+  .footer-links a { font-size: 0.65rem; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(255,255,255,0.3); text-decoration: none; transition: color 0.2s; }
+  .footer-links a:hover { color: var(--acid); }
+
+  @keyframes fadeUp { from{opacity:0;transform:translateY(30px)} to{opacity:1;transform:translateY(0)} }
+  .animate { opacity: 0; animation: fadeUp 0.7s ease forwards; }
+  .delay-1{animation-delay:.1s} .delay-2{animation-delay:.25s} .delay-3{animation-delay:.4s} .delay-4{animation-delay:.55s}
+
+  .glitch { position: relative; }
+  .glitch::before,.glitch::after { content: attr(data-text); position: absolute; top:0;left:0;width:100%;height:100%; font-family:'Syne',sans-serif;font-weight:800; }
+  .glitch::before { color:var(--red);animation:glitch1 3s infinite;clip-path:polygon(0 20%,100% 20%,100% 35%,0 35%); }
+  .glitch::after { color:#00f7ff;animation:glitch2 3s infinite;clip-path:polygon(0 65%,100% 65%,100% 80%,0 80%); }
+  @keyframes glitch1{0%,90%,100%{transform:translate(0);opacity:0}92%{transform:translate(-3px,2px);opacity:.7}94%{transform:translate(3px,-2px);opacity:.7}96%{transform:translate(0);opacity:0}}
+  @keyframes glitch2{0%,90%,100%{transform:translate(0);opacity:0}93%{transform:translate(3px,1px);opacity:.7}95%{transform:translate(-3px,-1px);opacity:.7}97%{transform:translate(0);opacity:0}}
+
+  @media(max-width:900px){
+    nav{padding:20px 24px} nav ul{display:none}
+    .hero{grid-template-columns:1fr} .hero-left{padding:60px 24px} .hero-right{display:none}
+    .stats{grid-template-columns:repeat(2,1fr)} .stat{padding:28px 20px}
+    .section-header{padding:60px 24px 40px;flex-direction:column;align-items:flex-start;gap:16px}
+    .category-tabs{padding:0 16px}
+    .video-grid{grid-template-columns:1fr} .video-card.featured{grid-column:span 1}
+    .services{grid-template-columns:1fr} .services-left,.services-right{padding:40px 24px} .services-left{border-right:none;border-bottom:1px solid rgba(255,255,255,0.06)}
+    .testimonial-section{grid-template-columns:1fr;padding:60px 24px;gap:40px}
+    .cta-section{grid-template-columns:1fr;padding:80px 24px}
+    footer{flex-direction:column;gap:16px;padding:28px 24px;text-align:center}
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">Onuoha <span>AI Videos</span></div>
+  <ul>
+    <li><a href="#work">Work</a></li>
+    <li><a href="#services">Services</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <button class="nav-cta" onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">Hire Me</button>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-left">
+    <div class="hero-tag animate delay-1">Available for projects · 2026</div>
+    <h1 class="animate delay-2">
+      <span class="glitch" data-text="AI-POWERED">AI-POWERED</span><br>
+      <em>VISUAL</em><br>
+      STORYTELLING
+    </h1>
+    <p class="hero-desc animate delay-3">
+      Cinematic video editing supercharged by AI — movie trailers, product ads, AI avatars, music videos, UGC content, and more. Fast delivery, professional results.
+    </p>
+    <div class="hero-btns animate delay-4">
+      <button class="btn-primary" onclick="document.getElementById('work').scrollIntoView({behavior:'smooth'})">Watch Reel</button>
+      <a href="#contact" class="btn-ghost">Hire Me</a>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="reel-frame animate delay-3">
+      <div class="corner corner-tl"></div>
+      <div class="corner corner-tr"></div>
+      <div class="corner corner-bl"></div>
+      <div class="corner corner-br"></div>
+      <span class="reel-label">SHOWREEL — 2026</span>
+      <iframe src="https://player.vimeo.com/video/1180157251?title=0&byline=0&portrait=0&color=c8ff00" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
+    </div>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker">
+  <div class="ticker-inner">
+    <span>Movie Trailers</span><span class="sep">///</span>
+    <span>AI Avatar Videos</span><span class="sep">///</span>
+    <span>Music Videos</span><span class="sep">///</span>
+    <span>Explainer Ads</span><span class="sep">///</span>
+    <span>Car Review Ads</span><span class="sep">///</span>
+    <span>AI UGC Content</span><span class="sep">///</span>
+    <span>Cartoon Animation</span><span class="sep">///</span>
+    <span>Product Videos</span><span class="sep">///</span>
+    <span>Movie Trailers</span><span class="sep">///</span>
+    <span>AI Avatar Videos</span><span class="sep">///</span>
+    <span>Music Videos</span><span class="sep">///</span>
+    <span>Explainer Ads</span><span class="sep">///</span>
+    <span>Car Review Ads</span><span class="sep">///</span>
+    <span>AI UGC Content</span><span class="sep">///</span>
+    <span>Cartoon Animation</span><span class="sep">///</span>
+    <span>Product Videos</span><span class="sep">///</span>
+  </div>
+</div>
+
+<!-- STATS -->
+<div class="stats">
+  <div class="stat"><div class="stat-num">7<span>+</span></div><div class="stat-label">Video Categories</div></div>
+  <div class="stat"><div class="stat-num">50<span>+</span></div><div class="stat-label">Videos Produced</div></div>
+  <div class="stat"><div class="stat-num">3<span>×</span></div><div class="stat-label">Faster with AI</div></div>
+  <div class="stat"><div class="stat-num">100<span>%</span></div><div class="stat-label">Client Satisfaction</div></div>
+</div>
+
+<!-- WORK -->
+<div id="work">
+  <div class="section-header">
+    <div>
+      <div class="section-label">Selected Work</div>
+      <h2 class="section-title">Portfolio</h2>
+    </div>
+  </div>
+
+  <div class="category-tabs">
+    <button class="tab-btn active" onclick="showCat('all',this)">All Work</button>
+    <button class="tab-btn" onclick="showCat('trailer',this)">Movie Trailers</button>
+    <button class="tab-btn" onclick="showCat('avatar',this)">AI Avatar</button>
+    <button class="tab-btn" onclick="showCat('cartoon',this)">Cartoon</button>
+    <button class="tab-btn" onclick="showCat('explainer',this)">Explainer Ads</button>
+    <button class="tab-btn" onclick="showCat('music',this)">Music Videos</button>
+    <button class="tab-btn" onclick="showCat('car',this)">Car Review Ads</button>
+    <button class="tab-btn" onclick="showCat('ugc',this)">AI UGC</button>
+  </div>
+
+  <!-- ALL -->
+  <div class="gallery-section active" id="cat-all">
+    <div class="video-grid">
+      <div class="video-card featured" onclick="openModal('1180154017','Movie Trailer','Trailer Edit 1')">
+        <div class="video-thumb"><iframe src="https://player.vimeo.com/video/1180154017?title=0&byline=0&portrait=0" allow="fullscreen"></iframe><div class="play-overlay"><div class="play-icon"></div></div></div>
+        <div class="video-info"><div class="video-cat">Movie Trailer</div><div class="video-title">Trailer Edit 1</div></div>
+      </div>
+      <div class="video-card" onclick="openModal('1180154086','AI Avatar Spokesperson','Course Video 1')">
+        <div class="video-thumb"><iframe src="https://player.vimeo.com/video/1180154086?title=0&byline=0&portrait=0" allow="fullscreen"></iframe><div class="play-overlay"><div class="play-icon"></div></div></div>
+        <div class="video-info"><div class="video-cat">AI Avatar Spokesperson</div><div class="video-title">Course Video 1</div></div>
+      </div>
+      <div class="video-card" onclick="openModal('1180154183','Cartoon Animation','Animated Short')">
+        <div class="video-thumb"><iframe src="https://player.vimeo.com/video/1180154183?title=0&byline=0&portrait=0" allow="fullscreen"></iframe><div class="play-overlay"><div class="play-icon"></div></div></div>
+        <div class="video-info"><div class="video-cat">Cartoon Animation</div><div class="video-title">Animated Short</div></div>
+      </div>
+      <div class="video-card featured" onclick="openModal('1180154354','Explainer Product Ad','Product Ad 1')">
+        <div class="video-thumb"><iframe src="https://player.vimeo.com/video/1180154354?title=0&byline=0&portrait=0" allow="fullscreen"></iframe><div class="play-overlay"><div class="play-icon"></div></div></div>
+        <div class="video-info"><div class="video-cat">Explainer Product Ad</div><div class="video-title">Product Ad 1</div></div>
+      </div>
+      <div class="video-card" onclick="openModal('1180154542','Music Video','Music Video 1')">
+        <div class="video-thumb"><iframe src="https://player.vimeo.com/video/1180154542?title=0&byline=0&portrait=0" allow="fullscreen"></iframe><div class="play-overlay"><div class="play-icon"></div></div></div>
+        <div class="video-info"><div class="video-cat">Music Video</div><div class="video-title">Music Video 1</div></div>
+      </div>
+      <div class="video-card" onclick="openModal('1180159904','AI Car Review Ad','Car Review Ad 1')">
+        <div class="video-thumb"><iframe src="https://player.vimeo.com/video/1180159904?title=0&byline=0&portrait=0" allow="fullscreen"></iframe><div class="play-overlay"><div class="play-icon"></div></div></div>
+        <div class="video-info"><div class="video-cat">AI Car Review Ad</div><div class="video-title">Car Review Ad 1</div></div>
+      </div>
+      <div class="video-card featured" onclick="openModal('1180161223','AI UGC','UGC Video 1')">
+        <div class="video-thumb"><iframe src="https://player.vimeo.com/video/1180161223?title=0&byline=0&portrait=0" allow="fullscreen"></iframe><div class="play-overlay"><div class="play-icon"></div></div></div>
+        <div class="video-info"><div class="video-cat">AI UGC</div><div class="video-title">UGC Video 1</div></div>
+      </div>
+      <div class="video-card" onclick="openModal('1180161255','AI UGC','UGC Video 3')">
+        <div class="video-thumb"><iframe src="https://player.vimeo.com/video/1180161255?title=0&byline=0&portrait=0" allow="fullscreen"></iframe><div class="play-overlay"><div class="play-icon"></div></div></div>
+        <div class="video-info"><div class="video-cat">AI UGC</div><div class="video-title">UGC Video 3</div></div>
+      </div>
+      <div class="video-card" onclick="openModal('1180162153','Explainer Product Ad','Product Ad 10')">
+        <div class="video-thumb"><iframe src="https://player.vimeo.com/video/1180162153?title=0&byline=0&portrait=0" allow="fullscreen"></iframe><div class="play-overlay"><div class="play-icon"></div></div></div>
+        <div class="video-info"><div class="video-cat">Explainer Product Ad</div><div class="video-title">Product Ad 10</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MOVIE TRAILERS -->
+  <div class="gallery-section" id="cat-trailer">
+    <div class="video-grid">
+      <div class="video-card featured" onclick="openModal('1180154017','Movie Trailer','Trailer Edit 1')"><div class="video-thumb"><iframe src="https://player.vimeo.com/video/1180154017?title=0&byline=0&portrait=0" allow="fullscreen"></iframe><div class="play-overlay"><div class="play-icon"></div></div></div><div class="video-info"><div class="video-cat">Movie Trailer</div><div class="video-title">Trailer Edit 1</div></div></div>
+      <div class="video-card" onclick="openModal('1180154065','Movie Trailer','Trailer Edit 2')"><div class="video-thumb"><iframe src="https://player.vimeo.com/video/1180154065?title=0&byline=0&portrait=0" allow="fullscreen"></iframe><div class="play-overlay"><div class="play-icon"></div></div></div><div class="video-info"><div class="video-cat">Movie Trailer</div><div class="video-title">Trailer Edit 2</div></div></div>
+      <div class="video-card" onclick="openModal('1180154451','Movie Trailer','Trailer Edit 3')"><div class="video-thumb"><iframe src="https://player.vimeo.com/video/1180154451?title=0&byline=0&portrait=0" allow="fullscreen"></iframe><div class="play-overlay"><div class="play-icon"></div></div></div><div class="video-info"><div class="video-cat">Movie Trailer</div><div class="video-title">Trailer Edit 3</div></div></div>
+      <div class="video-card" onclick="openModal('1180154476','Movie Trailer','Trailer Edit 4')"><div class="video-thumb"><iframe src="https://player.vimeo.com/video/1180154476?title=0&byline=0&portrait=0" allow="fullscreen"></iframe><div class="play-overlay"><div class="play-icon"></div></div></div><div class="video-info"><div class="video-cat">Movie Trailer</div><div class="video-title">Trailer Edit 4</div></div></div>
+      <div class="video-card" onclick="openModal('1180154526','Movie Trailer','Trailer Edit 5')"><div class="video-thumb"><iframe src="https://player.vimeo.com/video/1180154526?title=0&byline=0&portrait=0" allow="fullscreen"></iframe><div class="play-overlay"><div class="play-icon"></div></div></div><div class="video-info"><div class="video-cat">Movie Trailer</div><div class="video-title">Trailer Edit 5</div></div></div>
+      <div class="video-card" onclick="openModal('1180161352','Movie Trailer','Trailer Edit 6')"><div class="video-thumb"><iframe src="https://player.vimeo.com/video/1180161352?title=0&byline=0&portrait=0" allow="fullscreen"></iframe><div class="play-overlay"><div class="play-icon"></div></div></div><div class="video-info"><div class="video-cat">Movie Trailer</div><div class="video-title">Trailer Edit 6</div></div></div>
+      <div class="video-card" onclick="openModal('1180157262','Movie Trailer','Trailer Edit 7')"><div class="video-thumb"><iframe src="https://player.vimeo.com/video/1180157262?title=0&byline=0&portrait=0" allow="fullscreen"></iframe><div class="play-overlay"><div class="play-icon"></div></div></div><div class="video-info"><div class="video-cat">Movie Trailer</div><div class="video-title">Trailer Edit 7</div></div></div>
+    </div>
+  </div>
+
+  <!-- AI AVATAR -->
+  <div class="gallery-section" id="cat-avatar">
+    <div class="video-grid">
+      <div class="video-card featured" onclick="openModal('1180154086','AI Avatar Spokesperson','Course Video 1')"><div class="video-thumb"><iframe src="https://player.vimeo.com/video/1180154086?title=0&byline=0&portrait=0" allow="fullscreen"></iframe><div class="play-overlay"><div class="play-icon"></div></div></div><div class="video-info"><div class="video-cat">AI Avatar Spokesperson</div><div class="video-title">Course Video 1</div></div></div>
+      <div class="video-card" onclick="openModal('1180154206','AI Avatar Spokesperson','Course Video 2')"><div class="video-thumb"><iframe src="https://player.vimeo.com/video/1180154206?title=0&byline=0&portrait=0" allow="fullscreen"></iframe><div class="play-overlay"><div class="play-icon"></div></div></div><div class="video-info"><div class="video-cat">AI Avatar Spokesperson</div><div class="video-title">Course Video 2</div></div></div>
+      <div class="video-card" onclick="openModal('1180154275','AI Avatar Spokesperson','Course Video 3')"><div class="video-thumb"><iframe src="https://player.vimeo.com/video/1180154275?title=0&byline=0&portrait=0" allow="fullscreen"></iframe><div class="play-overlay"><div class="play-icon"></div></div></div><div class="video-info"><div class="video-cat">AI Avatar Spokesperson</div><div class="video-title">Course Video 3</div></div></div>
+      <div class="video-card" onclick="openModal('1180161188','AI Avatar Spokesperson','Course Video 4')"><div class="video-thumb"><iframe src="https://player.vimeo.com/video/1180161188?title=0&byline=0&portrait=0" allow="fullscreen"></iframe><div class="play-overlay"><div class="play-icon"></div></div></div><div class="video-info"><div class="video-cat">AI Avatar Spokesperson</div><div class="video-title">Course Video 4</div></div></div>
+      <div class="video-card" onclick="openModal('1180161194','AI Avatar Spokesperson','Course Video 5')"><div class="video-thumb"><iframe src="https://player.vimeo.com/video/1180161194?title=0&byline=0&portrait=0" allow="fullscreen"></iframe><div class="play-overlay"><div class="play-icon"></div></div></div><div class="video-info"><div class="video-cat">AI Avatar Spokesperson</div><div class="video-title">Course Video 5</div></div></div>
+    </div>
+  </div>
+
+  <!-- CARTOON -->
+  <div class="gallery-section" id="cat-cartoon">
+    <div class="video-grid">
+      <div class="video-card featured" onclick="openModal('1180154183','Cartoon Animation','Animated Short')"><div class="video-thumb"><iframe src="https://player.vimeo.com/video/1180154183?title=0&byline=0&portrait=0" allow="fullscreen"></iframe><div class="play-overlay"><div class="play-icon"></div></div></div><div class="video-info"><div class="video-cat">Cartoon Animation</div><div class="video-title">Animated Short</div></div></div>
+    </div>
+  </div>
+
+  <!-- EXPLAINER ADS -->
+  <div class="gallery-section" id="cat-explainer">
+    <div class="video-grid">
+      <div class="video-card featured" onclick="openModal('1180154354','Explainer Product Ad','Product Ad 1')"><div class="video-thumb"><iframe src="https://player.vimeo.com/video/1180154354?title=0&byline=0&portrait=0" allow="fullscreen"></iframe><div class="play-overlay"><div class="play-icon"></div></div></div><div class="video-info"><div class="video-cat">Explainer Product Ad</div><div class="video-title">Product Ad 1</div></div></div>
+      <div class="video-card" onclick="openModal('1180155899','Explainer Product Ad','Product Ad 2')"><div class="video-thumb"><iframe src="https://player.vimeo.com/video/1180155899?title=0&byline=0&portrait=0" allow="fullscreen"></iframe><div class="play-overlay"><div class="play-icon"></div></div></div><div class="video-info"><div class="video-cat">Explainer Product Ad</div><div class="video-title">Product Ad 2</div></div></div>
+      <div class="video-card" onclick="openModal('1180161300','Explainer Product Ad','Product Ad 3')"><div class="video-thumb"><iframe src="https://player.vimeo.com/video/1180161300?title=0&byline=0&portrait=0" allow="fullscreen"></iframe><div class="play-overlay"><div class="play-icon"></div></div></div><div class="video-info"><div class="video-cat">Explainer Product Ad</div><div class="video-title">Product Ad 3</div></div></div>
+      <div class="video-card" onclick="openModal('1180161338','Explainer Product Ad','Product Ad 4')"><div class="video-thumb"><iframe src="https://player.vimeo.com/video/1180161338?title=0&byline=0&portrait=0" allow="fullscreen"></iframe><div class="play-overlay"><div class="play-icon"></div></div></div><div class="video-info"><div class="video-cat">Explainer Product Ad</div><div class="video-title">Product Ad 4</div></div></div>
+      <div class="video-card" onclick="openModal('1180161379','Explainer Product Ad','Product Ad 5')"><div class="video-thumb"><iframe src="https://player.vimeo.com/video/1180161379?title=0&byline=0&portrait=0" allow="fullscreen"></iframe><div class="play-overlay"><div class="play-icon"></div></div></div><div class="video-info"><div class="video-cat">Explainer Product Ad</div><div class="video-title">Product Ad 5</div></div></div>
+      <div class="video-card" onclick="openModal('1180161395','Explainer Product Ad','Product Ad 6')"><div class="video-thumb"><iframe src="https://player.vimeo.com/video/1180161395?title=0&byline=0&portrait=0" allow="fullscreen"></iframe><div class="play-overlay"><div class="play-icon"></div></div></div><div class="video-info"><div class="video-cat">Explainer Product Ad</div><div class="video-title">Product Ad 6</div></div></div>
+      <div class="video-card" onclick="openModal('1180161511','Explainer Product Ad','Product Ad 7')"><div class="video-thumb"><iframe src="https://player.vimeo.com/video/1180161511?title=0&byline=0&portrait=0" allow="fullscreen"></iframe><div class="play-overlay"><div class="play-icon"></div></div></div><div class="video-info"><div class="video-cat">Explainer Product Ad</div><div class="video-title">Product Ad 7</div></div></div>
+      <div class="video-card" onclick="openModal('1180161546','Explainer Product Ad','Product Ad 8')"><div class="video-thumb"><iframe src="https://player.vimeo.com/video/1180161546?title=0&byline=0&portrait=0" allow="fullscreen"></iframe><div class="play-overlay"><div class="play-icon"></div></div></div><div class="video-info"><div class="video-cat">Explainer Product Ad</div><div class="video-title">Product Ad 8</div></div></div>
+      <div class="video-card" onclick="openModal('1180161573','Explainer Product Ad','Product Ad 9')"><div class="video-thumb"><iframe src="https://player.vimeo.com/video/1180161573?title=0&byline=0&portrait=0" allow="fullscreen"></iframe><div class="play-overlay"><div class="play-icon"></div></div></div><div class="video-info"><div class="video-cat">Explainer Product Ad</div><div class="video-title">Product Ad 9</div></div></div>
+      <div class="video-card" onclick="openModal('1180162153','Explainer Product Ad','Product Ad 10')"><div class="video-thumb"><iframe src="https://player.vimeo.com/video/1180162153?title=0&byline=0&portrait=0" allow="fullscreen"></iframe><div class="play-overlay"><div class="play-icon"></div></div></div><div class="video-info"><div class="video-cat">Explainer Product Ad</div><div class="video-title">Product Ad 10</div></div></div>
+    </div>
+  </div>
+
+  <!-- MUSIC VIDEOS -->
+  <div class="gallery-section" id="cat-music">
+    <div class="video-grid">
+      <div class="video-card featured" onclick="openModal('1180154542','Music Video','Music Video 1')"><div class="video-thumb"><iframe src="https://player.vimeo.com/video/1180154542?title=0&byline=0&portrait=0" allow="fullscreen"></iframe><div class="play-overlay"><div class="play-icon"></div></div></div><div class="video-info"><div class="video-cat">Music Video</div><div class="video-title">Music Video 1</div></div></div>
+      <div class="video-card" onclick="openModal('1180155833','Music Video','Music Video 2')"><div class="video-thumb"><iframe src="https://player.vimeo.com/video/1180155833?title=0&byline=0&portrait=0" allow="fullscreen"></iframe><div class="play-overlay"><div class="play-icon"></div></div></div><div class="video-info"><div class="video-cat">Music Video</div><div class="video-title">Music Video 2</div></div></div>
+    </div>
+  </div>
+
+  <!-- CAR REVIEWS -->
+  <div class="gallery-section" id="cat-car">
+    <div class="video-grid">
+      <div class="video-card featured" onclick="openModal('1180155899','AI Car Review Ad','Car Review Ad 1')"><div class="video-thumb"><iframe src="https://player.vimeo.com/video/1180155899?title=0&byline=0&portrait=0" allow="fullscreen"></iframe><div class="play-overlay"><div class="play-icon"></div></div></div><div class="video-info"><div class="video-cat">AI Car Review Ad</div><div class="video-title">Car Review Ad 1</div></div></div>
+      <div class="video-card" onclick="openModal('1180159904','AI Car Review Ad','Car Review Ad 2')"><div class="video-thumb"><iframe src="https://player.vimeo.com/video/1180159904?title=0&byline=0&portrait=0" allow="fullscreen"></iframe><div class="play-overlay"><div class="play-icon"></div></div></div><div class="video-info"><div class="video-cat">AI Car Review Ad</div><div class="video-title">Car Review Ad 2</div></div></div>
+      <div class="video-card" onclick="openModal('1180160159','AI Car Review Ad','Car Review Ad 3')"><div class="video-thumb"><iframe src="https://player.vimeo.com/video/1180160159?title=0&byline=0&portrait=0" allow="fullscreen"></iframe><div class="play-overlay"><div class="play-icon"></div></div></div><div class="video-info"><div class="video-cat">AI Car Review Ad</div><div class="video-title">Car Review Ad 3</div></div></div>
+      <div class="video-card" onclick="openModal('1180160444','AI Car Review Ad','Car Review Ad 4')"><div class="video-thumb"><iframe src="https://player.vimeo.com/video/1180160444?title=0&byline=0&portrait=0" allow="fullscreen"></iframe><div class="play-overlay"><div class="play-icon"></div></div></div><div class="video-info"><div class="video-cat">AI Car Review Ad</div><div class="video-title">Car Review Ad 4</div></div></div>
+      <div class="video-card" onclick="openModal('1180161585','AI Car Review Ad','Car Review Ad 5')"><div class="video-thumb"><iframe src="https://player.vimeo.com/video/1180161585?title=0&byline=0&portrait=0" allow="fullscreen"></iframe><div class="play-overlay"><div class="play-icon"></div></div></div><div class="video-info"><div class="video-cat">AI Car Review Ad</div><div class="video-title">Car Review Ad 5</div></div></div>
+      <div class="video-card" onclick="openModal('1180161739','AI Car Review Ad','Car Review Ad 6')"><div class="video-thumb"><iframe src="https://player.vimeo.com/video/1180161739?title=0&byline=0&portrait=0" allow="fullscreen"></iframe><div class="play-overlay"><div class="play-icon"></div></div></div><div class="video-info"><div class="video-cat">AI Car Review Ad</div><div class="video-title">Car Review Ad 6</div></div></div>
+    </div>
+  </div>
+
+  <!-- AI UGC -->
+  <div class="gallery-section" id="cat-ugc">
+    <div class="video-grid">
+      <div class="video-card featured" onclick="openModal('1180161223','AI UGC','UGC Video 1')"><div class="video-thumb"><iframe src="https://player.vimeo.com/video/1180161223?title=0&byline=0&portrait=0" allow="fullscreen"></iframe><div class="play-overlay"><div class="play-icon"></div></div></div><div class="video-info"><div class="video-cat">AI UGC</div><div class="video-title">UGC Video 1</div></div></div>
+      <div class="video-card" onclick="openModal('1180161234','AI UGC','UGC Video 2')"><div class="video-thumb"><iframe src="https://player.vimeo.com/video/1180161234?title=0&byline=0&portrait=0" allow="fullscreen"></iframe><div class="play-overlay"><div class="play-icon"></div></div></div><div class="video-info"><div class="video-cat">AI UGC</div><div class="video-title">UGC Video 2</div></div></div>
+      <div class="video-card" onclick="openModal('1180161255','AI UGC','UGC Video 3')"><div class="video-thumb"><iframe src="https://player.vimeo.com/video/1180161255?title=0&byline=0&portrait=0" allow="fullscreen"></iframe><div class="play-overlay"><div class="play-icon"></div></div></div><div class="video-info"><div class="video-cat">AI UGC</div><div class="video-title">UGC Video 3</div></div></div>
+      <div class="video-card" onclick="openModal('1180161285','AI UGC','UGC Video 4')"><div class="video-thumb"><iframe src="https://player.vimeo.com/video/1180161285?title=0&byline=0&portrait=0" allow="fullscreen"></iframe><div class="play-overlay"><div class="play-icon"></div></div></div><div class="video-info"><div class="video-cat">AI UGC</div><div class="video-title">UGC Video 4</div></div></div>
+      <div class="video-card" onclick="openModal('1180162851','AI UGC','UGC Video 5')"><div class="video-thumb"><iframe src="https://player.vimeo.com/video/1180162851?title=0&byline=0&portrait=0" allow="fullscreen"></iframe><div class="play-overlay"><div class="play-icon"></div></div></div><div class="video-info"><div class="video-cat">AI UGC</div><div class="video-title">UGC Video 5</div></div></div>
+      <div class="video-card" onclick="openModal('1180157251','AI UGC','UGC Video 6')"><div class="video-thumb"><iframe src="https://player.vimeo.com/video/1180157251?title=0&byline=0&portrait=0" allow="fullscreen"></iframe><div class="play-overlay"><div class="play-icon"></div></div></div><div class="video-info"><div class="video-cat">AI UGC</div><div class="video-title">UGC Video 6</div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="videoModal" onclick="closeModalOnBg(event)">
+  <div class="modal-inner">
+    <button class="modal-close" onclick="closeModal()">✕ Close</button>
+    <div class="modal-video">
+      <iframe id="modalIframe" src="" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
+    </div>
+    <div class="modal-title" id="modalTitle"></div>
+    <div class="modal-cat" id="modalCat"></div>
+  </div>
+</div>
+
+<!-- SERVICES -->
+<div id="services">
+  <div class="section-header">
+    <div>
+      <div class="section-label">What I Offer</div>
+      <h2 class="section-title">Services</h2>
+    </div>
+  </div>
+  <div class="services">
+    <div class="services-left">
+      <div class="services-list">
+        <div class="service-item"><div class="service-num">01</div><div><div class="service-name">Movie Trailer Editing</div><div class="service-desc">Cinematic, high-impact trailer edits with AI-assisted pacing, sound design, and dramatic color grading.</div></div></div>
+        <div class="service-item"><div class="service-num">02</div><div><div class="service-name">AI Avatar Spokesperson Videos</div><div class="service-desc">Professional course videos and brand presentations using AI avatars — no camera needed.</div></div></div>
+        <div class="service-item"><div class="service-num">03</div><div><div class="service-name">Explainer & Product Ads</div><div class="service-desc">Scroll-stopping product ads and explainer videos designed to convert. Fast turnaround.</div></div></div>
+        <div class="service-item"><div class="service-num">04</div><div><div class="service-name">AI Car Review Ads</div><div class="service-desc">Professional AI-generated car review content for dealerships, resellers, and automotive brands.</div></div></div>
+        <div class="service-item"><div class="service-num">05</div><div><div class="service-name">AI UGC, Music Videos & Animation</div><div class="service-desc">Authentic UGC content, music video editing, and cartoon animation using the latest AI tools.</div></div></div>
+      </div>
+    </div>
+    <div class="services-right">
+      <div>
+        <div class="section-label">Tools & Stack</div>
+        <div class="tech-label">AI & Software Used</div>
+        <div class="tech-pills">
+          <div class="pill">RunwayML</div><div class="pill">Kling AI</div><div class="pill">HeyGen</div>
+          <div class="pill">ElevenLabs</div><div class="pill">Premiere Pro</div><div class="pill">DaVinci Resolve</div>
+          <div class="pill">After Effects</div><div class="pill">Topaz AI</div><div class="pill">Stable Video</div><div class="pill">CapCut</div>
+        </div>
+      </div>
+      <div class="process-steps">
+        <div class="section-label" style="margin-bottom:24px;">The Process</div>
+        <div class="step"><div class="step-dot"></div><div class="step-text"><strong>Brief & Scope</strong> — Share your idea, references, and goals.</div></div>
+        <div class="step"><div class="step-dot"></div><div class="step-text"><strong>AI Production</strong> — Scripts, visuals, and voiceovers generated and assembled fast.</div></div>
+        <div class="step"><div class="step-dot"></div><div class="step-text"><strong>Edit & Polish</strong> — Color grade, sound design, and pacing refinement.</div></div>
+        <div class="step"><div class="step-dot"></div><div class="step-text"><strong>Deliver</strong> — Final video in your required format, quick turnaround guaranteed.</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TESTIMONIAL -->
+<div class="testimonial-section">
+  <div>
+    <div class="testimonial-tag">Client Feedback</div>
+    <div class="testimonial-heading">What they say</div>
+  </div>
+  <div>
+    <p class="testimonial-quote">The quality and speed were incredible. Our product ad was ready in under 48 hours and it looked like a big-budget production. Onuoha AI Videos is our go-to for all video content now.</p>
+    <div class="testimonial-author">
+      <div class="author-avatar">JO</div>
+      <div class="author-info">
+        <div class="name">James O.</div>
+        <div class="role">Brand Manager, Lagos</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CTA -->
+<section class="cta-section" id="contact">
+  <div>
+    <div class="cta-eyebrow">Let's Work Together</div>
+    <h2 class="cta-title">GOT A<br><em>PROJECT?</em><br>LET'S<br>CREATE IT.</h2>
+  </div>
+  <div class="cta-right">
+    <p class="cta-text">Whether it's a movie trailer, product ad, AI avatar course, or social content — I'll deliver cinema-quality results fast. Let's bring your vision to life.</p>
+    <div class="contact-row">
+      <div class="contact-line"><span class="dot"></span><a href="mailto:onuohadaniel900@gmail.com">onuohadaniel900@gmail.com</a></div>
+      <div class="contact-line"><span class="dot"></span><a href="tel:+2348028840680">+234 802 884 0680</a></div>
+      <div class="contact-line"><span class="dot"></span>Available Now · Response within 24hrs</div>
+    </div>
+    <div class="hero-btns">
+      <a href="mailto:onuohadaniel900@gmail.com" class="btn-primary">Send a Message</a>
+      <a href="tel:+2348028840680" class="btn-ghost">Call Now</a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Onuoha <span>AI Videos</span></div>
+  <div class="footer-copy">© 2026 Onuoha AI Videos. All rights reserved.</div>
+  <div class="footer-links">
+    <a href="mailto:onuohadaniel900@gmail.com">Email</a>
+    <a href="tel:+2348028840680">Phone</a>
+    <a href="https://vimeo.com" target="_blank">Vimeo</a>
+  </div>
+</footer>
+
+<script>
+  // Cursor
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mx=0,my=0,rx=0,ry=0;
+  cursor.style.transform='translate(-50%,-50%)';
+  ring.style.transform='translate(-50%,-50%)';
+  document.addEventListener('mousemove',e=>{
+    mx=e.clientX;my=e.clientY;
+    cursor.style.left=mx+'px';cursor.style.top=my+'px';
+  });
+  (function animRing(){rx+=(mx-rx)*0.12;ry+=(my-ry)*0.12;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(animRing)})();
+  document.querySelectorAll('button,a,.video-card,.service-item').forEach(el=>{
+    el.addEventListener('mouseenter',()=>{ring.style.width='56px';ring.style.height='56px';});
+    el.addEventListener('mouseleave',()=>{ring.style.width='36px';ring.style.height='36px';});
+  });
+
+  // Category tabs
+  function showCat(cat, btn) {
+    document.querySelectorAll('.gallery-section').forEach(s=>s.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    document.getElementById('cat-'+cat).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  // Modal
+  function openModal(id, cat, title) {
+    document.getElementById('modalIframe').src=`https://player.vimeo.com/video/${id}?autoplay=1&title=0&byline=0&portrait=0&color=c8ff00`;
+    document.getElementById('modalTitle').textContent=title;
+    document.getElementById('modalCat').textContent=cat;
+    document.getElementById('videoModal').classList.add('open');
+    document.body.style.overflow='hidden';
+  }
+  function closeModal() {
+    document.getElementById('videoModal').classList.remove('open');
+    document.getElementById('modalIframe').src='';
+    document.body.style.overflow='';
+  }
+  function closeModalOnBg(e){if(e.target===document.getElementById('videoModal'))closeModal();}
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+
+  // Scroll fade-in
+  const obs=new IntersectionObserver(entries=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){
+        e.target.style.opacity='1';e.target.style.transform='translateY(0)';
+        e.target.style.transition='opacity 0.6s ease,transform 0.6s ease';
+      }
+    });
+  },{threshold:0.08});
+  document.querySelectorAll('.stat,.video-card,.service-item,.step').forEach(el=>{
+    el.style.opacity='0';el.style.transform='translateY(20px)';obs.observe(el);
+  });
+</script>
+</body>
+</html>
